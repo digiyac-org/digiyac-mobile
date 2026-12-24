@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api } from '../../src/api/client';
+import { BrandLogo } from '../../src/components/BrandLogo';
 import { DEFAULT_UNIVERSITY_ID } from '../../src/api/types';
 import { useSession } from '../../src/context/SessionContext';
 import { colors, radii } from '../../src/theme/tokens';
@@ -64,6 +65,9 @@ export default function SignupScreen() {
         style={{ flex: 1 }}
       >
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+          <View style={{ marginBottom: 16 }}>
+            <BrandLogo size="sm" />
+          </View>
           <Pressable onPress={() => router.back()} style={styles.backBtn}>
             <Text style={styles.backText}>← Change role</Text>
           </Pressable>

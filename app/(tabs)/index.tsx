@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api } from '../../src/api/client';
+import { BrandLogo } from '../../src/components/BrandLogo';
 import { formatMinorCurrency, type TravelerTripResponse } from '../../src/api/types';
 import { useSession } from '../../src/context/SessionContext';
 import { colors, radii } from '../../src/theme/tokens';
@@ -25,7 +26,8 @@ export default function HomeTab() {
     <SafeAreaView style={styles.root}>
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.topRow}>
-          <View>
+          <View style={{ gap: 6 }}>
+            <BrandLogo size="sm" />
             <Text style={styles.greeting}>Hi, {firstName}</Text>
             <Text style={styles.city}>Takoradi, Ghana · GHS</Text>
           </View>

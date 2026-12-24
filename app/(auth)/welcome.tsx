@@ -3,6 +3,7 @@ import { Link, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { BrandLogo } from '../../src/components/BrandLogo';
 import { colors, radii } from '../../src/theme/tokens';
 
 export default function WelcomeScreen() {
@@ -16,9 +17,7 @@ export default function WelcomeScreen() {
   return (
     <SafeAreaView style={styles.root}>
       <View style={styles.header}>
-        <Text style={styles.brand}>
-          DIGIYAC<Text style={styles.brandDot}>.</Text>
-        </Text>
+        <BrandLogo />
       </View>
 
       <View style={styles.stage}>
@@ -67,8 +66,6 @@ export default function WelcomeScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 24 },
   header: { paddingTop: 12, paddingBottom: 8 },
-  brand: { fontSize: 22, fontWeight: '800', letterSpacing: -0.6, color: colors.ink },
-  brandDot: { color: colors.brand },
   stage: { flex: 1, justifyContent: 'center', paddingBottom: 32 },
   title: { fontSize: 30, fontWeight: '800', letterSpacing: -0.8, color: colors.ink, textAlign: 'center' },
   subtitle: { fontSize: 15, color: colors.inkMuted, textAlign: 'center', marginTop: 8 },

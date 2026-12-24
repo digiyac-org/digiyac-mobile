@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api } from '../../src/api/client';
+import { BrandLogo } from '../../src/components/BrandLogo';
 import { useSession } from '../../src/context/SessionContext';
 import { colors, radii } from '../../src/theme/tokens';
 
@@ -46,6 +47,9 @@ export default function LoginScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.inner}
       >
+        <View style={{ marginBottom: 24 }}>
+          <BrandLogo />
+        </View>
         <Text style={styles.title}>Welcome back</Text>
         <Text style={styles.subtitle}>Sign in with your email or WhatsApp number</Text>
 
