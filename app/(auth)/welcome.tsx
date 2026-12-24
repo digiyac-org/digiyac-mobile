@@ -1,10 +1,12 @@
 import * as Haptics from 'expo-haptics';
 import { Link, useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BrandLogo } from '../../src/components/BrandLogo';
 import { colors, radii } from '../../src/theme/tokens';
+
+const senderArt = require('../../assets/signup-sender.jpg');
+const courierArt = require('../../assets/signup-courier.jpg');
 
 export default function WelcomeScreen() {
   const router = useRouter();
@@ -20,7 +22,10 @@ export default function WelcomeScreen() {
         <BrandLogo />
       </View>
 
-      <View style={styles.stage}>
+      <ScrollView
+        contentContainerStyle={styles.stage}
+        showsVerticalScrollIndicator={false}
+      >
         <Text style={styles.title}>Welcome to DIGIYAC</Text>
         <Text style={styles.subtitle}>Which describes you best?</Text>
 
@@ -29,26 +34,26 @@ export default function WelcomeScreen() {
             onPress={() => chooseRole('customer')}
             style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
           >
-            <View style={[styles.iconTile, { backgroundColor: '#efeaff' }]}>
-              <Ionicons name="cube-outline" size={32} color={colors.brand} />
+            <View style={[styles.artWrap, { backgroundColor: '#efeaff' }]}>
+              <Image source={senderArt} style={styles.art} resizeMode="cover" />
             </View>
-            <View style={styles.cardBody}>
-              <Text style={styles.cardTitle}>I want to send →</Text>
-              <Text style={styles.cardDesc}>Send parcels across Takoradi &amp; Ghana</Text>
-            </View>
+            <Text style={styles.cardTitle}>
+              I want to send <Text style={styles.arrow}>→</Text>
+            </Text>
+            <Text style={styles.cardDesc}>Send parcels across Takoradi &amp; Ghana</Text>
           </Pressable>
 
           <Pressable
             onPress={() => chooseRole('courier')}
             style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
           >
-            <View style={[styles.iconTile, { backgroundColor: '#e4f7ef' }]}>
-              <Ionicons name="bicycle-outline" size={32} color={colors.ok} />
+            <View style={[styles.artWrap, { backgroundColor: '#e4f7ef' }]}>
+              <Image source={courierArt} style={styles.art} resizeMode="cover" />
             </View>
-            <View style={styles.cardBody}>
-              <Text style={styles.cardTitle}>I&apos;m a courier →</Text>
-              <Text style={styles.cardDesc}>Deliver locally or on inter-city trips</Text>
-            </View>
+            <Text style={styles.cardTitle}>
+              I&apos;m a courier <Text style={styles.arrow}>→</Text>
+            </Text>
+            <Text style={styles.cardDesc}>Deliver locally or on inter-city trips</Text>
           </Pressable>
         </View>
 
@@ -58,34 +63,84 @@ export default function WelcomeScreen() {
             Log in
           </Link>
         </View>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: 24 },
-  header: { paddingTop: 12, paddingBottom: 8 },
-  stage: { flex: 1, justifyContent: 'center', paddingBottom: 32 },
-  title: { fontSize: 30, fontWeight: '800', letterSpacing: -0.8, color: colors.ink, textAlign: 'center' },
-  subtitle: { fontSize: 15, color: colors.inkMuted, textAlign: 'center', marginTop: 8 },
-  cards: { gap: 16, marginTop: 32 },
+  root: { flex: 1, backgroundColor: colors.bg },
+  header: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 6 },
+  stage: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+    paddingTop: 8,
+    paddingBottom: 28,
+  },
+  title: {
+    fontSize: 28,
+    fontWeight: '800',
+    letterSpacing: -0.7,
+    color: colors.ink,
+    textAlign: 'center',
+  },
+  subtitle: {
+    fontSize: 14.5,
+    color: colors.inkMuted,
+    textAlign: 'center',
+    marginTop: 6,
+  },
+  cards: { gap: 14, marginTop: 22 },
   card: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: 16,
-    padding: 18,
+    padding: 12,
+    paddingBottom: 18,
     borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.bg,
   },
-  cardPressed: { transform: [{ scale: 0.98 }], borderColor: colors.brand },
-  iconTile: { width: 64, height: 64, borderRadius: radii.md, alignItems: 'center', justifyContent: 'center' },
-  cardBody: { flex: 1 },
-  cardTitle: { fontSize: 17, fontWeight: '800', color: colors.ink },
-  cardDesc: { fontSize: 13.5, color: colors.inkMuted, marginTop: 4 },
-  footer: { flexDirection: 'row', justifyContent: 'center', marginTop: 32 },
+  cardPressed: {
+    transform: [{ scale: 0.98 }],
+    borderColor: colors.brand,
+  },
+  artWrap: {
+    width: '100%',
+    aspectRatio: 16 / 9.5,
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  art: {
+    width: '100%',
+    height: '100%',
+  },
+  cardTitle: {
+    fontSize: 17,
+    fontWeight: '800',
+    letterSpacing: -0.3,
+    color: colors.ink,
+    marginTop: 14,
+  },
+  arrow: {
+    color: colors.brand,
+  },
+  cardDesc: {
+    fontSize: 13.5,
+    color: colors.inkMuted,
+    marginTop: 4,
+    textAlign: 'center',
+  },
+  footer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginTop: 22,
+  },
   footerText: { fontSize: 14, color: colors.inkMuted },
-  footerLink: { fontSize: 14, fontWeight: '700', color: colors.brandInk },
+  footerLink: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.brandInk,
+    textDecorationLine: 'underline',
+  },
 });
