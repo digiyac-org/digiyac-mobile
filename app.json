@@ -1,25 +1,54 @@
 {
   "expo": {
-    "name": "digiyac-mobile",
+    "name": "DIGIYAC",
     "slug": "digiyac-mobile",
     "version": "1.0.0",
+    "scheme": "digiyac",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "com.digiyac.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "DIGIYAC uses your location to set pickup pins and match nearby couriers in Ghana.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "DIGIYAC uses background location while you are online as a courier to share live parcel tracking with senders.",
+        "NSCameraUsageDescription": "DIGIYAC uses your camera for Ghana Card KYC verification and parcel pickup photos."
+      }
     },
     "android": {
+      "package": "com.digiyac.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#7356ed",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "CAMERA"
+      ],
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow DIGIYAC to track active deliveries while you are online as a courier."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
     }
   }
 }
