@@ -25,7 +25,14 @@ import { colors, radii } from '../../src/theme/tokens';
 type WizardStep = 1 | 2 | 3 | 4 | 5;
 type LegalDoc = 'terms' | 'privacy' | null;
 
-const CITIES = ['Takoradi, Ghana', 'Cape Coast, Ghana', 'Kumasi, Ghana', 'Accra, Ghana'] as const;
+const POPULAR_CITIES = [
+  'Accra, Ghana',
+  'Kumasi, Ghana',
+  'Takoradi, Ghana',
+  'Cape Coast, Ghana',
+  'Tamale, Ghana',
+  'Tema, Ghana',
+] as const;
 
 export default function SignupScreen() {
   const router = useRouter();
@@ -43,10 +50,11 @@ export default function SignupScreen() {
   const [lastName, setLastName] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [city, setCity] = useState<string>(CITIES[0]);
+  const [city, setCity] = useState<string>(POPULAR_CITIES[0]);
   const [agreed, setAgreed] = useState(false);
   const [legalDoc, setLegalDoc] = useState<LegalDoc>(null);
   const [completedSession, setCompletedSession] = useState<AuthSession | null>(null);
+  const [focusedField, setFocusedField] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -100,6 +108,8 @@ export default function SignupScreen() {
       <View style={styles.topbar}>
         <BrandLogo size="sm" />
         <Pressable
+          hitSlop={12}
+          accessibilityRole="button"
           onPress={() => setRoleIntent((prev) => (prev === 'courier' ? 'customer' : 'courier'))}
         >
           <Text style={styles.switchLink}>
@@ -131,10 +141,12 @@ export default function SignupScreen() {
                   <TextInput
                     value={phone}
                     onChangeText={setPhone}
+                    onFocus={() => setFocusedField('phone')}
+                    onBlur={() => setFocusedField(null)}
                     placeholder="+233241234567"
                     placeholderTextColor={colors.inkMuted}
                     keyboardType="phone-pad"
-                    style={styles.input}
+                    style={[styles.input, focusedField === 'phone' && styles.inputFocused]}
                   />
                 </View>
 
@@ -143,11 +155,13 @@ export default function SignupScreen() {
                   <TextInput
                     value={email}
                     onChangeText={setEmail}
+                    onFocus={() => setFocusedField('email')}
+                    onBlur={() => setFocusedField(null)}
                     placeholder="ama@example.com"
                     placeholderTextColor={colors.inkMuted}
                     keyboardType="email-address"
                     autoCapitalize="none"
-                    style={styles.input}
+                    style={[styles.input, focusedField === 'email' && styles.inputFocused]}
                   />
                 </View>
 
@@ -193,12 +207,19 @@ export default function SignupScreen() {
 
               <View style={styles.footer}>
                 <Text style={styles.footerText}>Already have an account? </Text>
-                <Link href="/(auth)/login" style={styles.footerLink}>
-                  Log in
+                <Link href="/(auth)/login" asChild>
+                  <Pressable hitSlop={13} accessibilityRole="link">
+                    <Text style={styles.footerLink}>Log in</Text>
+                  </Pressable>
                 </Link>
               </View>
 
-              <Pressable onPress={() => router.back()} style={styles.changeRoleBtn}>
+              <Pressable
+                hitSlop={10}
+                accessibilityRole="button"
+                onPress={() => router.back()}
+                style={styles.changeRoleBtn}
+              >
                 <Text style={styles.changeRoleText}>← Change account type</Text>
               </Pressable>
             </View>
@@ -215,9 +236,11 @@ export default function SignupScreen() {
                   <TextInput
                     value={firstName}
                     onChangeText={setFirstName}
+                    onFocus={() => setFocusedField('firstName')}
+                    onBlur={() => setFocusedField(null)}
                     placeholder="Please enter first name"
                     placeholderTextColor={colors.inkMuted}
-                    style={styles.input}
+                    style={[styles.input, focusedField === 'firstName' && styles.inputFocused]}
                   />
                 </View>
 
@@ -226,9 +249,11 @@ export default function SignupScreen() {
                   <TextInput
                     value={lastName}
                     onChangeText={setLastName}
+                    onFocus={() => setFocusedField('lastName')}
+                    onBlur={() => setFocusedField(null)}
                     placeholder="Please enter surname"
                     placeholderTextColor={colors.inkMuted}
-                    style={styles.input}
+                    style={[styles.input, focusedField === 'lastName' && styles.inputFocused]}
                   />
                 </View>
 
@@ -238,7 +263,12 @@ export default function SignupScreen() {
               </View>
 
               <View style={styles.wizardNav}>
-                <Pressable onPress={() => nextStep(1)} style={styles.backCircle}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Back"
+                  onPress={() => nextStep(1)}
+                  style={styles.backCircle}
+                >
                   <Ionicons name="arrow-back" size={20} color={colors.ink} />
                 </Pressable>
                 <Pressable
@@ -274,12 +304,20 @@ export default function SignupScreen() {
                     <TextInput
                       value={password}
                       onChangeText={setPassword}
+                      onFocus={() => setFocusedField('password')}
+                      onBlur={() => setFocusedField(null)}
                       placeholder="Password (8 or more characters)"
                       placeholderTextColor={colors.inkMuted}
                       secureTextEntry={!showPassword}
-                      style={[styles.input, { paddingRight: 48 }]}
+                      style={[
+                        styles.input,
+                        focusedField === 'password' && styles.inputFocused,
+                        { paddingRight: 48 },
+                      ]}
                     />
                     <Pressable
+                      hitSlop={10}
+                      accessibilityRole="button"
                       onPress={() => setShowPassword((prev) => !prev)}
                       style={styles.eyeBtn}
                       accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
@@ -306,13 +344,25 @@ export default function SignupScreen() {
                 </View>
 
                 <View>
-                  <Text style={styles.label}>City</Text>
-                  <View style={styles.cityChips}>
-                    {CITIES.map((c) => {
+                  <Text style={styles.label}>City or town in Ghana</Text>
+                  <TextInput
+                    value={city}
+                    onChangeText={setCity}
+                    onFocus={() => setFocusedField('city')}
+                    onBlur={() => setFocusedField(null)}
+                    placeholder="Enter your city or town"
+                    placeholderTextColor={colors.inkMuted}
+                    style={[styles.input, focusedField === 'city' && styles.inputFocused]}
+                  />
+                  <View style={[styles.cityChips, { marginTop: 10 }]}>
+                    {POPULAR_CITIES.map((c) => {
                       const active = city === c;
                       return (
                         <Pressable
                           key={c}
+                          hitSlop={4}
+                          accessibilityRole="button"
+                          accessibilityState={{ selected: active }}
                           onPress={() => setCity(c)}
                           style={[styles.cityChip, active && styles.cityChipActive]}
                         >
@@ -327,7 +377,12 @@ export default function SignupScreen() {
               </View>
 
               <View style={styles.wizardNav}>
-                <Pressable onPress={() => nextStep(2)} style={styles.backCircle}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Back"
+                  onPress={() => nextStep(2)}
+                  style={styles.backCircle}
+                >
                   <Ionicons name="arrow-back" size={20} color={colors.ink} />
                 </Pressable>
                 <Pressable
@@ -381,7 +436,13 @@ export default function SignupScreen() {
               {error ? <Text style={styles.error}>{error}</Text> : null}
 
               <View style={styles.wizardNav}>
-                <Pressable disabled={busy} onPress={() => nextStep(3)} style={styles.backCircle}>
+                <Pressable
+                  disabled={busy}
+                  accessibilityRole="button"
+                  accessibilityLabel="Back"
+                  onPress={() => nextStep(3)}
+                  style={styles.backCircle}
+                >
                   <Ionicons name="arrow-back" size={20} color={colors.ink} />
                 </Pressable>
                 <Pressable
@@ -418,7 +479,7 @@ export default function SignupScreen() {
               <Text style={styles.subtitle}>
                 {isCourier
                   ? 'Your DIGIYAC account is ready. Complete your quick courier KYC next to start earning on deliveries.'
-                  : 'Your DIGIYAC account is ready. Start sending parcels across Takoradi and inter-city routes across Ghana.'}
+                  : 'Your DIGIYAC account is ready. Start sending parcels locally and across cities in Ghana.'}
               </Text>
 
               <View style={styles.summaryBox}>
@@ -460,7 +521,13 @@ export default function SignupScreen() {
             <Text style={styles.modalTitle}>
               {legalDoc === 'privacy' ? 'DIGIYAC Privacy Policy' : 'DIGIYAC Terms of Service'}
             </Text>
-            <Pressable onPress={() => setLegalDoc(null)} style={styles.modalClose}>
+            <Pressable
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel="Close"
+              onPress={() => setLegalDoc(null)}
+              style={styles.modalClose}
+            >
               <Ionicons name="close" size={22} color={colors.ink} />
             </Pressable>
           </View>
@@ -477,7 +544,7 @@ export default function SignupScreen() {
             ) : (
               <>
                 <Text style={styles.modalPara}>
-                  DIGIYAC connects senders with verified couriers and inter-city travelers across Takoradi and Ghana in Ghana Cedis (GHS).
+                  DIGIYAC connects senders with verified couriers and inter-city travelers across Ghana in Ghana Cedis (GHS).
                 </Text>
                 <Text style={styles.modalPara}>
                   Prohibited, illegal, hazardous, or undeclared high-value items are strictly banned. Escrow orders release funds upon verified 4-digit OTP handoff.
@@ -512,10 +579,16 @@ const styles = StyleSheet.create({
   input: {
     height: 48,
     borderRadius: radii.sm,
+    borderWidth: 1.5,
+    borderColor: 'transparent',
     backgroundColor: colors.surfaceMuted,
     paddingHorizontal: 14,
     fontSize: 15,
     color: colors.ink,
+  },
+  inputFocused: {
+    borderColor: colors.brand,
+    backgroundColor: colors.bg,
   },
   passwordWrap: { position: 'relative', justifyContent: 'center' },
   eyeBtn: { position: 'absolute', right: 12, padding: 4 },
@@ -524,13 +597,14 @@ const styles = StyleSheet.create({
   cityChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   cityChip: {
     paddingHorizontal: 14,
-    paddingVertical: 9,
+    paddingVertical: 10,
     borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: 'transparent',
     backgroundColor: colors.surfaceMuted,
   },
   cityChipActive: {
     backgroundColor: colors.brandTint,
-    borderWidth: 1,
     borderColor: colors.brand,
   },
   cityChipText: { fontSize: 13, fontWeight: '600', color: colors.inkMuted },
@@ -628,7 +702,7 @@ const styles = StyleSheet.create({
   },
   summaryRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
   summaryKey: { fontSize: 13.5, color: colors.inkMuted, fontWeight: '500' },
-  summaryVal: { fontSize: 13.5, color: colors.ink, fontWeight: '700' },
+  summaryVal: { fontSize: 13.5, color: colors.ink, fontWeight: '700', flexShrink: 1, textAlign: 'right' },
   modalRoot: { flex: 1, backgroundColor: colors.bg },
   modalHeader: {
     flexDirection: 'row',

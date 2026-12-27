@@ -1,18 +1,22 @@
-export const DEFAULT_UNIVERSITY_ID = '00000000-0000-0000-0000-000000000001';
+export const DEFAULT_UNIVERSITY_ID = '11111111-1111-1111-1111-111111111111';
 
 export type UserRole = 'CUSTOMER' | 'RUNNER' | 'ADMIN' | 'SUPER_ADMIN';
 export type PaymentMode = 'ESCROW' | 'PAY_ON_DELIVERY';
 export type FulfillmentMode = 'ON_DEMAND' | 'CORRIDOR_TRIP';
 export type ParcelSize = 'ENVELOPE' | 'SMALL_BOX' | 'MEDIUM_BAG';
 export type OrderStatus =
+  | 'AWAITING_PAYMENT'
   | 'CREATED'
   | 'SEARCHING_RUNNER'
   | 'ASSIGNED'
+  | 'ARRIVED_PICKUP'
   | 'PICKED_UP'
   | 'IN_TRANSIT'
+  | 'ARRIVED_DROPOFF'
   | 'ARRIVED_AT_DROPOFF'
   | 'DELIVERED'
   | 'CANCELLED'
+  | 'REFUNDED'
   | 'DISPUTED';
 
 export interface ApiResponse<T> {

@@ -32,7 +32,9 @@ export async function loadStoredSession(): Promise<AuthSession | null> {
 
 export async function saveStoredSession(session: AuthSession): Promise<void> {
   cachedSession = session;
-  await SecureStore.setItemAsync(SESSION_KEY, JSON.stringify(session));
+  await SecureStore.setItemAsync(SESSION_KEY, JSON.stringify(session), {
+    keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+  });
 }
 
 export async function clearStoredSession(): Promise<void> {
@@ -40,18 +42,33 @@ export async function clearStoredSession(): Promise<void> {
   await SecureStore.deleteItemAsync(SESSION_KEY);
 }
 
-async function fetchApi<T>(path: string, init: RequestInit = {}): Promise<ApiResponse<T>> {
+interface FetchApiOptions extends RequestInit {
+  skipSessionClearOn401?: boolean;
+}
+
+async function fetchApi<T>(path: string, init: FetchApiOptions = {}): Promise<ApiResponse<T>> {
+  if (!__DEV__ && !API_BASE_URL.startsWith('https://')) {
+    throw new Error(
+      'Insecure HTTP API_BASE_URL is blocked in production builds; configure an https:// EXPO_PUBLIC_API_BASE_URL.',
+    );
+  }
+
+  const { skipSessionClearOn401, ...requestInit } = init;
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
-    ...(init.headers as Record<string, string> | undefined),
+    ...(requestInit.headers as Record<string, string> | undefined),
   };
 
   if (cachedSession?.accessToken && !headers.Authorization) {
     headers.Authorization = `Bearer ${cachedSession.accessToken}`;
   }
 
-  const res = await fetch(`${API_BASE_URL}${path}`, { ...init, headers });
+  const res = await fetch(`${API_BASE_URL}${path}`, { ...requestInit, headers });
   const json = (await res.json().catch(() => null)) as ApiResponse<T> | null;
+
+  if (res.status === 401 && !skipSessionClearOn401) {
+    await clearStoredSession().catch(() => undefined);
+  }
 
   if (!res.ok) {
     throw new Error(json?.message || `Request failed (${res.status})`);
@@ -66,6 +83,7 @@ export const api = {
       fetchApi<AuthSession>('/api/v1/auth/login', {
         method: 'POST',
         body: JSON.stringify(body),
+        skipSessionClearOn401: true,
       }),
     register: (body: {
       fullName: string;
@@ -77,12 +95,13 @@ export const api = {
       fetchApi<AuthSession>('/api/v1/auth/register', {
         method: 'POST',
         body: JSON.stringify(body),
+        skipSessionClearOn401: true,
       }),
     me: () => fetchApi<AuthUser>('/api/v1/auth/me'),
     refresh: () => fetchApi<AuthSession>('/api/v1/auth/refresh', { method: 'POST' }),
   },
   deliveries: {
-    listMine: () => fetchApi<DeliveryOrderResponse[]>('/api/v1/deliveries/mine'),
+    listMine: () => fetchApi<DeliveryOrderResponse[]>('/api/v1/deliveries/my'),
     create: (body: {
       universityId: string;
       pickupLabel: string;

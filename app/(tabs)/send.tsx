@@ -52,7 +52,7 @@ export default function SendTab() {
     <SafeAreaView style={styles.root}>
       <ScrollView contentContainerStyle={styles.scroll}>
         <Text style={styles.title}>Send a parcel</Text>
-        <Text style={styles.sub}>Pick Takoradi landmarks or integrate Mapbox pin picker next.</Text>
+        <Text style={styles.sub}>Select quick locations below or integrate Mapbox Ghana search next.</Text>
 
         <Text style={styles.label}>Pickup</Text>
         <View style={styles.chips}>

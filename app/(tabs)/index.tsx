@@ -29,7 +29,7 @@ export default function HomeTab() {
           <View style={{ gap: 6 }}>
             <BrandLogo size="sm" />
             <Text style={styles.greeting}>Hi, {firstName}</Text>
-            <Text style={styles.city}>Takoradi, Ghana · GHS</Text>
+            <Text style={styles.city}>Ghana · GHS</Text>
           </View>
           <Pressable
             onPress={() => {
@@ -58,7 +58,7 @@ export default function HomeTab() {
         {trips.length === 0 ? (
           <View style={styles.emptyCard}>
             <Text style={styles.emptyText}>
-              No open inter-city traveler trips yet. Check back soon for Takoradi to Accra &amp; Kumasi routes.
+              No open inter-city traveler trips yet. Check back soon for inter-city routes across Ghana.
             </Text>
           </View>
         ) : (
