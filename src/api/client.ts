@@ -3,14 +3,26 @@ import type {
   ApiResponse,
   AuthSession,
   AuthUser,
+  CreateDeliveryOrderRequest,
   DeliveryOrderResponse,
-  PaymentMode,
+  OrderCreatedResponse,
+  PaymentChannel,
+  PaymentTransactionResponse,
   RunnerKycResponse,
   TravelerTripResponse,
   WalletSummaryResponse,
 } from './types';
 
 const SESSION_KEY = 'digiyac.auth.session.v1';
+const UUID_PARAM_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function encodeUuidParam(id: string, label = 'orderId'): string {
+  const trimmed = typeof id === 'string' ? id.trim() : '';
+  if (!UUID_PARAM_REGEX.test(trimmed)) {
+    throw new Error(`Invalid ${label} format`);
+  }
+  return encodeURIComponent(trimmed);
+}
 
 export const API_BASE_URL = (
   process.env.EXPO_PUBLIC_API_BASE_URL || 'http://localhost:8080'
@@ -102,22 +114,42 @@ export const api = {
   },
   deliveries: {
     listMine: () => fetchApi<DeliveryOrderResponse[]>('/api/v1/deliveries/my'),
-    create: (body: {
-      universityId: string;
-      pickupLabel: string;
-      pickupLat: number;
-      pickupLng: number;
-      dropoffLabel: string;
-      dropoffLat: number;
-      dropoffLng: number;
-      packageDescription: string;
-      recipientPhone: string;
-      paymentMode: PaymentMode;
-    }) =>
-      fetchApi<DeliveryOrderResponse>('/api/v1/deliveries', {
+    create: (body: CreateDeliveryOrderRequest) =>
+      fetchApi<OrderCreatedResponse>('/api/v1/deliveries', {
         method: 'POST',
         body: JSON.stringify(body),
       }),
+    getById: (orderId: string) =>
+      fetchApi<DeliveryOrderResponse>(`/api/v1/deliveries/${encodeUuidParam(orderId)}`),
+    cancel: (orderId: string) =>
+      fetchApi<DeliveryOrderResponse>(`/api/v1/deliveries/${encodeUuidParam(orderId)}/cancel`, {
+        method: 'POST',
+      }),
+  },
+  payments: {
+    fundOrderEscrow: (
+      orderId: string,
+      body: { channel: PaymentChannel; email: string; phoneNumber?: string },
+    ) => {
+      const safeOrderId = encodeUuidParam(orderId);
+      return fetchApi<PaymentTransactionResponse>(`/api/v1/payments/escrow/${safeOrderId}`, {
+        method: 'POST',
+        body: JSON.stringify({
+          purpose: 'ORDER_ESCROW',
+          deliveryOrderId: orderId.trim(),
+          ...body,
+        }),
+      });
+    },
+    verify: (reference: string) => {
+      const trimmed = reference.trim();
+      if (!trimmed) {
+        throw new Error('Payment reference is required');
+      }
+      return fetchApi<PaymentTransactionResponse>(
+        `/api/v1/payments/verify/${encodeURIComponent(trimmed)}`,
+      );
+    },
   },
   corridor: {
     listTrips: (originCity?: string, destinationCity?: string) => {
